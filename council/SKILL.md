@@ -14,7 +14,7 @@ Bring in three delegates to help with the user's request, usually for review
 or feedback:
 
 - Claude Opus 5.5, at xhigh reasoning effort
-- GPT-6.1 Sol, at xhigh reasoning effort
+- GPT-6.2 Sol, at xhigh reasoning effort
 - Gemini 4 Neon, at xhigh reasoning effort
 
 If the user's instructions name other council members, use those.
