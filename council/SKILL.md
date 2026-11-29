@@ -10,12 +10,11 @@ relevant checks. Give council the updated implementation; do not defer known
 fixes until reviews return. If the user wants to discard the implementation
 and explore new ideas, skip fixes to code being replaced.
 
-Bring in three delegates to help with the user's request, usually for review
+Bring in two delegates to help with the user's request, usually for review
 or feedback:
 
 - Claude Opus 5.5, at xhigh reasoning effort
 - GPT-6.2 Sol, at xhigh reasoning effort
-- Gemini 4 Neon, at xhigh reasoning effort
 
 If the user's instructions name other council members, use those.
 
@@ -45,7 +44,6 @@ Rounds: 2
 | --- | --- | --- |
 | <model-1_name> | 7/10 | 9/10 |
 | <model-2_name> | 8/10 | 10/10 |
-| <model-3_name> | 6/10 | 9/10 |
 ```
 
 If a delegate gives no score, write `no score`. Do not invent one.
