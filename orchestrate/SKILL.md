@@ -8,12 +8,24 @@ description: "Use when the user invokes orchestrate in T3 Code. Keep one main se
 The user talks only to main. Main handles the conversation, the orchestrator
 coordinates, and **only workers do project work**. Even a one-line fix goes
 to a worker. Neither coordinator creates artifacts, edits files, runs checks
-or handles Git. Follow the project's rules and inherit model settings unless
-the user specifies otherwise.
+or handles Git. Follow the project's rules.
 
-Keep your role across turns. If assigned as orchestrator, skip to
-**Orchestrator**. Workers follow their brief without activating this skill.
+Keep your role across turns. Read **Models**, then follow your role below.
+Workers follow their brief without activating this skill.
 If T3 delegation is unavailable, report the blocker and stop.
+
+## Models
+
+Keep the user's main session settings. In both coordinating threads, call
+`orchestrator_capabilities` once before the first `delegate_task`. Unless
+the user specifies otherwise, pass these exact `target` values:
+
+- Orchestrator — Astra 6.3 xhigh
+  `{"providerInstanceId":"codex","model":"gpt-6.3-astra","options":{"reasoningEffort":"xhigh"}}`
+- Every worker — Opus 5.5 high
+  `{"providerInstanceId":"claudeAgent","model":"claude-opus-5-5","options":{"effort":"high"}}`
+
+If the requested model or effort is unavailable, report it without substituting.
 
 ## Main session
 
@@ -36,12 +48,15 @@ with this handoff.
 > Load orchestrate as the project orchestrator. Delegate this work to a
 > worker subagent. Return only the outcome to main.
 
-- **Missing orchestrator.** Call `orchestrator_capabilities` once before the
-  first `delegate_task`. Create the child with the title above, `mode: "async"`,
-  `isolation: "shared"` and the first request as its task. Save `childThreadId`.
-  Use the same `clientRequestId` if retrying a dispatch.
-- **Existing orchestrator.** Use `t3_thread_send` to that child, even after
-  completion. Use `mode: "queue"` for new work and `mode: "auto"` for
+- **Missing orchestrator.** Use `delegate_task` with the orchestrator target,
+  the title above, `mode: "async"`, `isolation: "shared"` and the first request
+  as its task. Save `childThreadId`. Reuse `clientRequestId` on retries.
+- **Existing orchestrator.** Reuse the child even after completion. Before
+  starting a new request, check
+  its settings with `t3_thread_configure` using its `threadId`. If needed,
+  update that same child's `modelSelection` with the orchestrator target's
+  `providerInstanceId` as `instanceId`, plus `model` and `options`.
+  Use `t3_thread_send` with `mode: "queue"` for new work and `mode: "auto"` for
   corrections or answers about current work. A new `taskId` is normal.
 - **Setup only.** Create the pair if missing. Instead of a work request,
   initialize a new child with “Load orchestrate as the project orchestrator.
@@ -58,7 +73,7 @@ one short answer covering the outcome, checks and any link or limitation.
 
 ## Orchestrator
 
-Start **one worker per request** using the provider's subagent tool.
+Start **one worker per request** using `delegate_task` with the worker target.
 Give it the brief and have it investigate, implement, verify and deliver
 within the user's permissions and project rules. Tell it to report only
 to you. Pass corrections to the active worker.
@@ -67,7 +82,7 @@ Add workers only for a concrete need such as required independent review
 or work that must run in parallel. Split ownership and have one worker
 integrate and verify the combined result.
 
-Wait through the provider's completion mechanism. Check reports against
+Follow T3's `next` for each worker. Check reports against
 the goal. Send gaps or failed checks back to a worker. Never take over.
 
 Your final reply is the single notification T3 delivers to main. Summarize
