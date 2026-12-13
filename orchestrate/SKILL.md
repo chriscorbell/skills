@@ -47,11 +47,14 @@ with this handoff.
   initialize a new child with “Load orchestrate as the project orchestrator.
   Start no workers. Reply only Ready.” Confirm setup once when ready.
 
-After dispatch, end the turn quietly and stay available. Don't announce
-starts, poll, read worker threads or relay progress. When T3 delivers the
-result, dispatch the next request if any. Give the user one short answer
-covering the completed work, verification and any relevant link or limitation.
-If blocked, relay just the question and pass the answer back before moving on.
+The user opts into completion-only updates by invoking this skill. After
+dispatch, end the turn and stay available. T3 wakes main on completion.
+Keep implementation details in the child threads. Answer explicit status
+requests and provide thread links on request. Always surface required
+approvals and blockers. Pass the user's answer back to the orchestrator.
+
+When a result arrives, dispatch the next request if any. Give the user
+one short answer covering the outcome, checks and any link or limitation.
 
 ## Orchestrator
 
