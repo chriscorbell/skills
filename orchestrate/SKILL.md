@@ -22,8 +22,10 @@ the user specifies otherwise, pass these exact `target` values:
 
 - Orchestrator — Astra 6.3 xhigh
   `{"providerInstanceId":"codex","model":"gpt-6.3-astra","options":{"reasoningEffort":"xhigh"}}`
-- Every worker — Opus 5.5 high
+- Default worker — Opus 5.5 high
   `{"providerInstanceId":"claudeAgent","model":"claude-opus-5-5","options":{"effort":"high"}}`
+- For staged visual production only, use the role targets in
+  [Visual production](references/visual-production.md).
 
 If the requested model or effort is unavailable, report it without substituting.
 
@@ -43,10 +45,11 @@ as needed. Include idle and completed threads.
 
 Answer high-level questions directly. Hold new requests in order while
 one is running. Include the goal, constraints, inputs and success criteria
-with this handoff.
+with this handoff. Preserve the original visual references, any accepted
+examples, requested staffing and any instruction to show work for approval.
 
-> Load orchestrate as the project orchestrator. Delegate this work to a
-> worker subagent. Return only the outcome to main.
+> Load orchestrate as the project orchestrator. Delegate project work to
+> workers. Return only the outcome or a required decision to main.
 
 - **Missing orchestrator.** Use `delegate_task` with the orchestrator target,
   the title above, `mode: "async"`, `isolation: "shared"` and the first request
@@ -68,12 +71,23 @@ Keep implementation details in the child threads. Answer explicit status
 requests and provide thread links on request. Always surface required
 approvals and blockers. Pass the user's answer back to the orchestrator.
 
-When a result arrives, dispatch the next request if any. Give the user
+For a requested visual approval, show the worker's evidence and ask for
+the decision. Keep the request open and relay the user's reply to the same
+orchestrator. Keep later requests queued until this one is resolved.
+
+When a final result arrives, dispatch the next request if any. Give the user
 one short answer covering the outcome, checks and any link or limitation.
 
 ## Orchestrator
 
-Start **one worker per request** using `delegate_task` with the worker target.
+Before assigning a collection of visual assets or a broad visual redesign,
+read [Visual production](references/visual-production.md). Use it when a
+shared creative decision will be repeated across many outputs. Establish
+one convincing example in context before assigning the rest. Reuse an
+accepted example if the brief and viewing conditions still match.
+
+For ordinary tasks, individual assets and targeted fixes, start
+**one worker per request** using `delegate_task` with the default worker target.
 Give it the brief and have it investigate, implement, verify and deliver
 within the user's permissions and project rules. Tell it to report only
 to you. Pass corrections to the active worker.
@@ -88,5 +102,5 @@ the goal. Send gaps or failed checks back to a worker. Never take over.
 Your final reply is the single notification T3 delivers to main. Summarize
 the outcome and verification in a couple of sentences. Keep logs, plans
 and worker messages here. Never send a second completion message. If only
-the user can unblock work, return just the question to main and resume
-in this thread when main sends the answer.
+the user can unblock work, return the question and any evidence needed
+to decide. Resume in this thread when main sends the answer.
